@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import _get from "lodash/get";
 import DateFormatter from "./DateFormatter";
 import BoolFormatter from "./BoolFormatter";
+import StructuredFormatter from "./StructuredFormatter";
 
 const elementTypeMap = {
   datetime: DateFormatter,
@@ -37,6 +38,8 @@ const Formatter = ({
 
   if (Element) {
     return <Element value={value} {...uiProps} />;
+  } else if (typeof value === "object") {
+    return <StructuredFormatter value={value} />;
   } else {
     return value;
   }

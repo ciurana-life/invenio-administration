@@ -174,3 +174,59 @@ it("Can format correctly a floated number", () => {
   // check value is correct
   expect(container.textContent).toContain("-10.555");
 });
+
+it("Can format a list of strings as labels", () => {
+  const resourceSchema = { tags: { type: "array" } };
+
+  act(() => {
+    root.render(
+      <Formatter
+        result={{ tags: ["recommended", "featured"] }}
+        resourceSchema={resourceSchema}
+        property="tags"
+      />
+    );
+  });
+
+  const labels = container.querySelectorAll('[data-testid="array-formatter"] .label');
+  expect(Array.from(labels).map((label) => label.textContent)).toEqual([
+    "recommended",
+    "featured",
+  ]);
+});
+
+it("Can format an object as a key/value list", () => {
+  const resourceSchema = { props: { type: "object" } };
+
+  act(() => {
+    root.render(
+      <Formatter
+        result={{ props: { scheme: "spdx", synonyms: ["cc-by", "by"] } }}
+        resourceSchema={resourceSchema}
+        property="props"
+      />
+    );
+  });
+
+  const object = container.querySelector('[data-testid="object-formatter"]');
+  expect(object.textContent).toContain("scheme: spdx");
+  expect(object.textContent).toContain("synonyms: ");
+  expect(
+    object.querySelectorAll('[data-testid="array-formatter"] .label')
+  ).toHaveLength(2);
+});
+
+it("Renders nothing for empty lists and objects", () => {
+  const resourceSchema = { tags: { type: "array" }, props: { type: "object" } };
+
+  act(() => {
+    root.render(
+      <div>
+        <Formatter result={{ tags: [] }} resourceSchema={resourceSchema} property="tags" />
+        <Formatter result={{ props: {} }} resourceSchema={resourceSchema} property="props" />
+      </div>
+    );
+  });
+
+  expect(container.textContent).toBe("");
+});
